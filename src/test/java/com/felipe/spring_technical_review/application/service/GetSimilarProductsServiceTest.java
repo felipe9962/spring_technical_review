@@ -2,6 +2,9 @@ package com.felipe.spring_technical_review.application.service;
 
 import com.felipe.api.model.ProductDetail;
 import com.felipe.spring_technical_review.application.port.out.ProductProviderPort;
+import com.felipe.spring_technical_review.domain.exception.ProductServiceUnavailableException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,8 +14,10 @@ import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -75,6 +80,35 @@ class GetSimilarProductsServiceTest {
 
         // Then
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void shouldHandleCircuitBreakerOpen() {
+        // Given - Circuit breaker is open
+        CallNotPermittedException circuitOpenException =
+                CallNotPermittedException.createCallNotPermittedException(CircuitBreaker.ofDefaults("productProvider"));
+
+        when(productProvider.findSimilarIds("100"))
+                .thenThrow(circuitOpenException);
+
+        // When & Then - Should throw ProductServiceUnavailableException
+        assertThatThrownBy(() -> service.handle("100"))
+                .isInstanceOf(ProductServiceUnavailableException.class)
+                .hasMessageContaining("temporarily unavailable");
+    }
+
+    @Test
+    void shouldHandleTimeout() {
+        // Given - Timeout occurs
+        TimeoutException timeoutException = new TimeoutException("Request timeout");
+
+        when(productProvider.findSimilarIds("100"))
+                .thenThrow(timeoutException);
+
+        // When & Then - Should throw ProductServiceUnavailableException
+        assertThatThrownBy(() -> service.handle("100"))
+                .isInstanceOf(ProductServiceUnavailableException.class)
+                .hasMessageContaining("not responding");
     }
 
     private ProductDetail createProduct(String id, String name, double price) {

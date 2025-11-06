@@ -12,7 +12,6 @@ logging:
   level:
     root: INFO
     com.felipe.spring_technical_review: INFO
-    com.felipe.spring_technical_review.application: DEBUG
     io.github.resilience4j: WARN
     reactor.netty: WARN
   pattern:
@@ -51,3 +50,31 @@ resilience4j:
     instances:
       productProvider:
         baseConfig: default
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+logging:
+  level:
+    com.felipe.spring_technical_review: DEBUG
+    com.felipe.spring_technical_review.infrastructure.adapter.out.http: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+logging:
+  level:
+    com.felipe.spring_technical_review: WARN
+    io.github.resilience4j: ERROR
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
