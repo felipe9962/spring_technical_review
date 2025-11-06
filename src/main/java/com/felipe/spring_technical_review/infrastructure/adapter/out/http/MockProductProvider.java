@@ -7,6 +7,7 @@ import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.WriteTimeoutHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Component;
@@ -26,11 +27,14 @@ public class MockProductProvider implements ProductProviderPort {
 
     private final WebClient webClient;
 
-    public MockProductProvider() {
-        ConnectionProvider connectionProvider = ConnectionProvider.builder("custom")
-                .maxConnections(100)
-                .pendingAcquireMaxCount(200)
-                .pendingAcquireTimeout(Duration.ofSeconds(5))
+    public MockProductProvider(@Value("${external.product-service.base-url}") String baseUrl) {
+        ConnectionProvider connectionProvider = ConnectionProvider.builder("product-service-pool")
+                .maxConnections(500)
+                .pendingAcquireMaxCount(1000)
+                .pendingAcquireTimeout(Duration.ofSeconds(3))
+                .maxIdleTime(Duration.ofSeconds(20))
+                .maxLifeTime(Duration.ofSeconds(60))
+                .evictInBackground(Duration.ofSeconds(30))
                 .build();
 
         HttpClient httpClient = HttpClient.create(connectionProvider)
@@ -42,7 +46,7 @@ public class MockProductProvider implements ProductProviderPort {
                 );
 
         this.webClient = WebClient.builder()
-                .baseUrl("http://localhost:3001")
+                .baseUrl(baseUrl)
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
                 .build();
     }

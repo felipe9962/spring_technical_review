@@ -11,6 +11,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * REST API adapter (input adapter in hexagonal architecture).
+ * Implements the OpenAPI-generated interface to expose the similar products endpoint.
+ * Delegates business logic to the use case and handles HTTP concerns.
+ */
 @RestController
 public class DefaultApiController implements DefaultApi {
     private static final Logger log = LoggerFactory.getLogger(DefaultApiController.class);
@@ -24,6 +29,7 @@ public class DefaultApiController implements DefaultApi {
     @Override
     public ResponseEntity<Set<ProductDetail>> getProductSimilar(String productId) {
         log.info("Received request for similar products. ProductId: {}", productId);
+        // LinkedHashSet preserves insertion order while satisfying Set contract from generated API
         Set<ProductDetail> result = new LinkedHashSet<>(useCase.handle(productId));
 
         log.info("Returning {} similar products for productId: {}", result.size(), productId);

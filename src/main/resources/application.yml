@@ -17,6 +17,10 @@ logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
 
+external:
+  product-service:
+    base-url: http://localhost:3001
+
 resilience4j:
   circuitbreaker:
     configs:
