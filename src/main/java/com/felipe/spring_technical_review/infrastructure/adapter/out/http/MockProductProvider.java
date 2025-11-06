@@ -1,6 +1,7 @@
 package com.felipe.spring_technical_review.infrastructure.adapter.out.http;
 
 import com.felipe.api.model.ProductDetail;
+import com.felipe.spring_technical_review.application.port.out.ProductProviderPort;
 import io.netty.channel.ChannelOption;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.WriteTimeoutHandler;
@@ -17,7 +18,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @Component
-public class MockProductProvider {
+public class MockProductProvider implements ProductProviderPort {
 
     private final WebClient webClient;
 
@@ -45,6 +46,7 @@ public class MockProductProvider {
                 .build();
     }
 
+    @Override
     public List<String> findSimilarIds(String productId) {
         String[] ids = webClient.get()
                 .uri("/product/{id}/similarids", productId)
@@ -55,6 +57,7 @@ public class MockProductProvider {
         return ids != null ? List.of(ids) : List.of();
     }
 
+    @Override
     public Mono<ProductDetail> getProductAsync(String productId) {
         return webClient.get()
                 .uri("/product/{id}", productId)

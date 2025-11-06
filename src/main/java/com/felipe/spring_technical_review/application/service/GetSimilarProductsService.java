@@ -1,6 +1,7 @@
 package com.felipe.spring_technical_review.application.service;
 
 import com.felipe.api.model.ProductDetail;
+import com.felipe.spring_technical_review.application.port.out.ProductProviderPort;
 import com.felipe.spring_technical_review.infrastructure.adapter.out.http.MockProductProvider;
 import com.felipe.spring_technical_review.application.port.in.GetSimilarProductsUseCase;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
@@ -13,9 +14,9 @@ import java.util.List;
 @Service
 public class GetSimilarProductsService implements GetSimilarProductsUseCase {
 
-    private final MockProductProvider provider;
+    private final ProductProviderPort provider;
 
-    public GetSimilarProductsService(MockProductProvider provider) {
+    public GetSimilarProductsService(ProductProviderPort provider) {
         this.provider = provider;
     }
 

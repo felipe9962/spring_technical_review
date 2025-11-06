@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -21,7 +22,7 @@ public class DefaultApiController implements DefaultApi {
 
     @Override
     public ResponseEntity<Set<ProductDetail>> getProductSimilar(String productId) {
-        Set<ProductDetail> result = new HashSet<>(useCase.handle(productId));
+        Set<ProductDetail> result = new LinkedHashSet<>(useCase.handle(productId));
 
         return ResponseEntity.ok(result);
     }
