@@ -5,6 +5,8 @@ import com.felipe.spring_technical_review.application.port.out.ProductProviderPo
 import io.netty.channel.ChannelOption;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.WriteTimeoutHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Component;
@@ -20,26 +22,25 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class MockProductProvider implements ProductProviderPort {
 
+    private static final Logger log = LoggerFactory.getLogger(MockProductProvider.class);
+
     private final WebClient webClient;
 
     public MockProductProvider() {
-        // 1. Connection pooling configuration
         ConnectionProvider connectionProvider = ConnectionProvider.builder("custom")
-                .maxConnections(100)           // Max 100 connections
-                .pendingAcquireMaxCount(200)   // Max 200 waiting requests
+                .maxConnections(100)
+                .pendingAcquireMaxCount(200)
                 .pendingAcquireTimeout(Duration.ofSeconds(5))
                 .build();
 
-        // 2. HTTP client with timeouts
         HttpClient httpClient = HttpClient.create(connectionProvider)
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 2000)  // 2s connect timeout
-                .responseTimeout(Duration.ofSeconds(3))               // 3s response timeout
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 2000)
+                .responseTimeout(Duration.ofSeconds(3))
                 .doOnConnected(conn -> conn
-                        .addHandlerLast(new ReadTimeoutHandler(3, TimeUnit.SECONDS))   // 3s read
-                        .addHandlerLast(new WriteTimeoutHandler(2, TimeUnit.SECONDS))  // 2s write
+                        .addHandlerLast(new ReadTimeoutHandler(3, TimeUnit.SECONDS))
+                        .addHandlerLast(new WriteTimeoutHandler(2, TimeUnit.SECONDS))
                 );
 
-        // 3. WebClient with configured HTTP client
         this.webClient = WebClient.builder()
                 .baseUrl("http://localhost:3001")
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
@@ -48,25 +49,43 @@ public class MockProductProvider implements ProductProviderPort {
 
     @Override
     public List<String> findSimilarIds(String productId) {
+        log.debug("Calling external API to find similar IDs for productId: {}", productId);
+
         String[] ids = webClient.get()
                 .uri("/product/{id}/similarids", productId)
                 .retrieve()
                 .bodyToMono(String[].class)
                 .block();
 
-        return ids != null ? List.of(ids) : List.of();
+        List<String> result = ids != null ? List.of(ids) : List.of();
+        log.debug("Retrieved {} similar IDs for productId: {}", result.size(), productId);
+
+        return result;
     }
 
     @Override
     public Mono<ProductDetail> getProductAsync(String productId) {
+        log.debug("Fetching product details for productId: {}", productId);
+
         return webClient.get()
                 .uri("/product/{id}", productId)
                 .retrieve()
                 .onStatus(
                         status -> status.value() == HttpStatus.NOT_FOUND.value(),
-                        response -> Mono.empty()  // Return empty if 404
+                        response -> {
+                            log.warn("Product not found: {}", productId);
+                            return Mono.empty();
+                        }
                 )
                 .bodyToMono(ProductDetail.class)
-                .onErrorResume(e -> Mono.empty());  // Handle other errors gracefully
+                .doOnSuccess(product -> {
+                    if (product != null) {
+                        log.debug("Successfully fetched product: {}", product.getId());
+                    }
+                })
+                .onErrorResume(e -> {
+                    log.error("Error fetching product {}: {}", productId, e.getMessage());
+                    return Mono.empty();
+                });
     }
 }

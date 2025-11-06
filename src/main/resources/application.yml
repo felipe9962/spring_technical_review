@@ -8,6 +8,16 @@ springdoc:
   swagger-ui:
     path: /swagger-ui
 
+logging:
+  level:
+    root: INFO
+    com.felipe.spring_technical_review: INFO
+    com.felipe.spring_technical_review.application: DEBUG
+    io.github.resilience4j: WARN
+    reactor.netty: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
 resilience4j:
   circuitbreaker:
     configs:
@@ -33,8 +43,8 @@ resilience4j:
   retry:
     configs:
       default:
-        maxAttempts: 2                           # Retry once on failure
-        waitDuration: 100ms                      # Wait 100ms between retries
+        maxAttempts: 2
+        waitDuration: 100ms
         retryExceptions:
           - java.io.IOException
           - java.util.concurrent.TimeoutException
