@@ -1,8 +1,43 @@
 server:
   port: 5000
   address: 0.0.0.0
+
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slowCallDurationThreshold: 2s
+        slowCallRateThreshold: 50
+    instances:
+      productProvider:
+        baseConfig: default
+
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 3s
+    instances:
+      productProvider:
+        baseConfig: default
+
+  retry:
+    configs:
+      default:
+        maxAttempts: 2                           # Retry once on failure
+        waitDuration: 100ms                      # Wait 100ms between retries
+        retryExceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+    instances:
+      productProvider:
+        baseConfig: default
