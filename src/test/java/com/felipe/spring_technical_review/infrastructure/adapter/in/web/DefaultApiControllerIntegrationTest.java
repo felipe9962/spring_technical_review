@@ -1,7 +1,7 @@
 package com.felipe.spring_technical_review.infrastructure.adapter.in.web;
 
 import com.felipe.api.model.ProductDetail;
-import com.felipe.spring_technical_review.application.port.in.GetSimilarProductsUseCase;
+import com.felipe.spring_technical_review.application.port.in.GetSimilarProductsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -22,7 +22,7 @@ class DefaultApiControllerIntegrationTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private GetSimilarProductsUseCase useCase;
+    private GetSimilarProductsService useCase;
 
     @Test
     void shouldReturnSimilarProducts() throws Exception {

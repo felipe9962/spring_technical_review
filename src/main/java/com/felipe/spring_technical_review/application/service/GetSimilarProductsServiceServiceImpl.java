@@ -1,8 +1,8 @@
 package com.felipe.spring_technical_review.application.service;
 
 import com.felipe.api.model.ProductDetail;
+import com.felipe.spring_technical_review.application.port.in.GetSimilarProductsService;
 import com.felipe.spring_technical_review.application.port.out.ProductProviderPort;
-import com.felipe.spring_technical_review.application.port.in.GetSimilarProductsUseCase;
 import com.felipe.spring_technical_review.domain.exception.ProductServiceUnavailableException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
@@ -17,13 +17,13 @@ import java.util.List;
 import java.util.concurrent.TimeoutException;
 
 @Service
-public class GetSimilarProductsService implements GetSimilarProductsUseCase {
+public class GetSimilarProductsServiceServiceImpl implements GetSimilarProductsService {
 
-    private static final Logger log = LoggerFactory.getLogger(GetSimilarProductsService.class);
+    private static final Logger log = LoggerFactory.getLogger(GetSimilarProductsServiceServiceImpl.class);
 
     private final ProductProviderPort provider;
 
-    public GetSimilarProductsService(ProductProviderPort provider) {
+    public GetSimilarProductsServiceServiceImpl(ProductProviderPort provider) {
         this.provider = provider;
     }
 
@@ -63,20 +63,20 @@ public class GetSimilarProductsService implements GetSimilarProductsUseCase {
         log.warn("Fallback triggered for productId: {}. Exception type: {}",
                 productId, ex.getClass().getSimpleName());
 
-        // Case 1: Product not found (404) - acceptable, return empty
+        // Product not found (404) - acceptable, return empty
         if (ex instanceof WebClientResponseException.NotFound) {
             log.info("Product {} not found, returning empty list", productId);
             return List.of();
         }
 
-        // Case 2: Circuit breaker is open - service degraded
+        // Circuit breaker is open - service degraded
         if (ex instanceof CallNotPermittedException) {
             log.error("Circuit breaker is OPEN for productId: {}. Service is degraded!", productId);
             throw new ProductServiceUnavailableException(
                     "Product service is temporarily unavailable. Please try again later.", ex);
         }
 
-        // Case 3: Timeout - service is slow/unresponsive
+        // Timeout - service is slow/unresponsive
         if (ex instanceof TimeoutException ||
                 ex.getCause() instanceof TimeoutException ||
                 ex.getMessage() != null && ex.getMessage().contains("timeout")) {

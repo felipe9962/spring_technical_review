@@ -3,6 +3,19 @@
 
 Spring Boot application that provides similar products information by aggregating data from existing product services.
 
+## 🚀 Quick Start
+
+```bash
+# Build and run
+mvn clean package -DskipTests
+mvn spring-boot:run
+
+# Test the API
+curl http://localhost:5000/product/1/similar
+```
+
+**Swagger UI**: http://localhost:5000/swagger-ui
+
 ## 🏗️ Architecture
 
 This project follows **Hexagonal Architecture \(Ports \& Adapters\)** principles with clean separation of concerns:
@@ -39,9 +52,11 @@ This project follows **Hexagonal Architecture \(Ports \& Adapters\)** principles
 
 - Java 17+
 - Maven 3.8+
-- Docker (for running tests and mock services)
+- Docker & Docker Compose (for running the complete environment)
 
 ## 🔧 Building the Application
+
+### Local Development
 
 ```bash
 # Clean and compile
@@ -51,7 +66,7 @@ mvn clean compile
 mvn test
 
 # Package
-mvn package
+mvn package -DskipTests
 
 # Run the application
 mvn spring-boot:run
@@ -59,82 +74,34 @@ mvn spring-boot:run
 
 The application will start on **port 5000**.
 
+### Docker (Optional)
+
+```bash
+# Build JAR first
+mvn clean package -DskipTests
+
+# Start with docker-compose
+docker-compose up -d --build
+
+# Or build/run manually
+docker build -t similar-products-api .
+docker run -p 5000:5000 similar-products-api
+```
+
 ## 🧪 Testing
 
-### Manual Testing
-
-1. Start the mock services:
 ```bash
-docker-compose up -d simulado influxdb grafana
-```
+# Unit & integration tests
+mvn test
 
-2. Verify mock services are running:
-```bash
-curl http://localhost:3001/product/1/similarids
-```
-
-3. Test your API:
-```bash
+# Manual API test
 curl http://localhost:5000/product/1/similar
 ```
 
-### Performance Testing
-
-Run the k6 performance test:
-```bash
-docker-compose run --rm k6 run scripts/test.js
-```
-
-View results at: http://localhost:3000/d/Le2Ku9NMk/k6-performance-test
-
-### Performance Test Results
-
-**Expected Results:**
-- **Throughput:** 300-350 requests/second
-- **Average Response Time:** 3-50ms (varies based on circuit breaker state)
-- **95th Percentile:** 10-30ms
-- **Test Scenarios:** 5 scenarios (normal, notFound, error, slow, verySlow)
-
-**Note on Performance Variability:**
-
-The test includes "slow" and "verySlow" scenarios that intentionally trigger timeouts and circuit breaker activation. This is **expected behavior** that demonstrates resilience:
-
-1. **First run (circuit closed):** ~3ms average - all requests processed normally
-2. **During slow scenarios:** Circuit breaker opens due to timeouts
-3. **Subsequent runs:** ~45ms average - mix of successful and fast-fail responses
-
-The performance degradation shows that:
-- ✅ Timeouts are working (3-second limit enforced)
-- ✅ Circuit breaker activates correctly (fails fast when service is slow)
-- ✅ Application remains stable under stress
-- ✅ Fallback mechanism prevents cascading failures
-
-**This variability is a feature, not a bug** - it demonstrates production-grade resilience patterns.
-
-#### Interpreting Results
-
-**✅ Good Results:**
-- `http_req_duration avg`: 3-50ms
-- `http_reqs`: 300+ req/s
-- Tests run: 6/6 passed
-- No fatal errors
-
-**⚠️ Warning Signs:**
-- `http_req_duration avg`: >100ms consistently
-- Many "connection refused" errors
-- Tests failing
-
-**🔴 Problems:**
-- Application crashes
-- Memory leaks
-- Continuous 500 errors
-
-#### Consistent Performance Testing
-
-For consistent benchmark results (without circuit breaker interference):
-
-1. Test only "normal" scenario by modifying `scripts/test.js`
-2. Or restart application between tests to reset circuit breaker state
+**Performance Metrics:**
+- Throughput: 300+ req/s
+- Avg Response: 3-50ms
+- Circuit breaker opens during error scenarios (expected behavior)
 
 ## 📡 API Endpoint
 
@@ -207,24 +174,6 @@ public class MockProductProvider implements ProductProviderPort {
 
 This allows easy replacement with alternative implementations (cache, database, different API).
 
-## 📊 Resilience Configuration
-
-Configuration can be adjusted in `application.yml`:
-
-```yaml
-resilience4j:
-  circuitbreaker:
-    instances:
-      productProvider:
-        slidingWindowSize: 10
-        failureRateThreshold: 50
-        waitDurationInOpenState: 10s
-  retry:
-    instances:
-      productProvider:
-        maxAttempts: 2
-        waitDuration: 100ms
-```
 
 ## 👨‍💻 Author
 

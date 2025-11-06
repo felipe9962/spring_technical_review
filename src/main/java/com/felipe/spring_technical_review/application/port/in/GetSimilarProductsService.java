@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @throws ProductServiceUnavailableException if external service is unavailable
  */
-public interface GetSimilarProductsUseCase {
+public interface GetSimilarProductsService {
     /**
      * Retrieves product details for all products similar to the given product.
      *

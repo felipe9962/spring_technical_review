@@ -17,9 +17,18 @@ logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
 external:
   product-service:
-    base-url: http://localhost:3001
+    base-url: ${EXTERNAL_PRODUCT_SERVICE_BASE_URL:http://localhost:3001}
 
 resilience4j:
   circuitbreaker:

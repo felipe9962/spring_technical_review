@@ -2,7 +2,7 @@ package com.felipe.spring_technical_review.infrastructure.adapter.in.web;
 
 import com.felipe.api.DefaultApi;
 import com.felipe.api.model.ProductDetail;
-import com.felipe.spring_technical_review.application.port.in.GetSimilarProductsUseCase;
+import com.felipe.spring_technical_review.application.port.in.GetSimilarProductsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -20,9 +20,9 @@ import java.util.Set;
 public class DefaultApiController implements DefaultApi {
     private static final Logger log = LoggerFactory.getLogger(DefaultApiController.class);
 
-    private final GetSimilarProductsUseCase useCase;
+    private final GetSimilarProductsService useCase;
 
-    public DefaultApiController(GetSimilarProductsUseCase useCase) {
+    public DefaultApiController(GetSimilarProductsService useCase) {
         this.useCase = useCase;
     }
 

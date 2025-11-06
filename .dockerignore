@@ -1,0 +1,35 @@
+# Maven
+target/
+!target/*.jar
+pom.xml
+mvnw
+mvnw.cmd
+.mvn/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation
+README.md
+HELP.md
+docs/
+
+# Tests
+src/test/
+
+# Other
+*.md
+.DS_Store
+Thumbs.db
+*.log
+
